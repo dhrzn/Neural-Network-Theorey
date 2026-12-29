@@ -14,7 +14,7 @@ research. The logic in each file is mine. Each file says where I used help.
   2 linear outputs) that predicts the two joint angles of a 2D two-link arm
   from a target (x, y).
 
-## Part 1: XOR (`xor_backward.py`)
+## Part 1: XOR (`xor.py`)
 
 A single neuron makes one straight comparison, so it can't solve XOR. Two
 hidden neurons plus an output neuron can. The file runs a forward pass on the
