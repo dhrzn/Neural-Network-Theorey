@@ -8,7 +8,7 @@ research. The logic in each file is mine (displayed by multiple notes I made to 
 - `line_env.py`: the "game," a tiny 1D environment (reset, step, reward, done).
 - `neuron.py`: the "player," a single neuron trained by hand-written
   gradient descent.
-- `xor_backward.py`: a hidden-layer network in plain Python (2 hidden
+- `xor.py`: a hidden-layer network in plain Python (2 hidden
   neurons + 1 output) with backpropagation for all 9 dials written by hand.
 - `joint_net.py`: a NumPy network (2 inputs, 32 ReLU hidden neurons,
   2 linear outputs) that predicts the two joint angles of a 2D two-link arm
@@ -101,7 +101,3 @@ same kind of network, and PPO's main job is keeping its updates small and
 safe. PyTorch will compute the slopes I wrote by hand here, and I can check
 it against my own work.
 
-
-## Next
-- Turn `line_env.py` into a Gymnasium environment
-- PyTorch, then the MuJoCo arm environment
