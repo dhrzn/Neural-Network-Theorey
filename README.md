@@ -1,63 +1,78 @@
 # RL-Theorey
 
 My learning repo for the neural network and RL basics behind my robot-arm
-research. Everything here is written from scratch.
+research. The logic in each file is mine. Each file says where I used help.
 
 ## Files
 
-- `line_env.py` is the "game": a tiny 1D environment where we define the
-  world and the rules (reset, step, reward, done).
-- `neuron.py` is the "player": a single neuron trained by hand-written
-  gradient descent to learn how to play the game.
-- `xor_backward.py` is a hidden-layer network in plain Python (2 hidden
-  neurons) with backpropagation written by hand, trained on XOR.
-- `xor_numpy.py` is the same idea in NumPy, with a wider hidden layer.
+- `line_env.py`: the "game," a tiny 1D environment (reset, step, reward, done).
+- `neuron.py`: the "player," a single neuron trained by hand-written
+  gradient descent.
+- `xor_backward.py`: a hidden-layer network in plain Python (2 hidden
+  neurons + 1 output) with backpropagation for all 9 dials written by hand.
+- `joint_net.py`: a NumPy network (2 inputs, 32 ReLU hidden neurons,
+  2 linear outputs) that predicts the two joint angles of a 2D two-link arm
+  from a target (x, y).
 
-## Why XOR?
+## Part 1: XOR (`xor_backward.py`)
 
-A single neuron can only make one comparison (one straight dividing line),
-so it can never solve XOR. XOR is the smallest problem where that fails,
-which makes it a good test for hidden layers.
+A single neuron makes one straight comparison, so it can't solve XOR. Two
+hidden neurons plus an output neuron can. The file runs a forward pass on the
+four XOR rows, computes the loss, writes out the chain-rule slope for each of
+the 9 dials, averages the slopes over the four rows (the slope of the MSE),
+and applies one update step.
 
-## What I learned
+## Part 2: Inverse kinematics network (`joint_net.py`)
 
-1. **A hidden layer lets the network combine several comparisons.** Each
-   hidden neuron makes its own comparison, and the output neuron combines
-   them. I first hand-built a working set of weights to prove a solution
-   exists.
+**What it does:** takes a tip position (x, y) and predicts the joint angles
+(theta1, theta2). Forward kinematics is the easy direction (angles to tip), so
+I use it to make the data: pick random angles, compute where the tip lands,
+and keep both. The network learns the hard direction, (x, y) to angles.
 
-2. **Backpropagation through two layers is the chain rule.** I wrote the
-   slopes for all 9 weights and biases by hand. I checked them by nudging a
-   weight by 0.000001 and comparing the measured slope to my formula. They
-   matched.
+**What I built:**
+- Training set (2000 points) and a separate test set (500 points, different
+  seed), so I can check on points the network never trained on.
+- Two baselines to judge the network against: a fixed guess (mean of the
+  training angles) and the best straight-line model (least squares).
+- A forward pass, and a backward pass with matrices (every slope has the same
+  shape as its dial).
+- Full-batch gradient descent.
 
-3. **Training can get stuck.** Starting from small random weights, the
-   2-neuron version got stuck on all 5 seeds I tried (error stalled at 0.5,
-   0.25, or 0.125). The cause is ReLU: if a neuron's weighted sum is negative
-   on every input, its slope is 0, so its weights never change.
+**What I learned:**
+- Why the angle ranges matter: theta2 is limited to one elbow direction so
+  each target has one correct answer.
+- Why test data must be unseen, and why baselines are needed to read a score.
+- Tip error in meters is the number that matters for an arm, not angle MSE.
+- Step size mattered a lot: the same network went from 0.143 m to about
+  0.03 m just by raising it.
+- In principle (not tested here): too many hidden neurons can memorize, which
+  shows up as low training error but higher test error.
 
-4. **A wider hidden layer gives the network backup.** With 8 hidden neurons
-   (and no ReLU on the output), `xor_numpy.py` solved XOR on every seed I
-   tried, and the error went to nearly zero. More neurons improve the odds
-   but do not guarantee a solve.
+## Results (test set, 500 unseen points)
 
-## Results
+| Model | Test MSE | Mean tip error |
+|---|---|---|
+| Mean-angle baseline | 0.362 | 0.829 m |
+| Straight-line baseline (least squares) | 0.079 | 0.243 m |
+| Untrained network (random weights) | 2.647 | 2.771 m |
+| Network, step 0.01, 2000 laps | 0.0242 | 0.143 m |
+| Network, step 0.1, 5000 laps, weight seed 33 | 0.0016 | 0.03 m |
 
-| Version | Hidden neurons | Seeds tried | Solved XOR |
-|---|---|---|---|
-| `xor_backward.py` | 2 | 5 | 0 |
-| `xor_numpy.py` | 8 | 10 | 10 |
 
-## Running the code
+## Limits
 
-    python xor_backward.py
-    python xor_numpy.py
+- This is a 2D toy arm, not the xArm.
+- Real inverse kinematics usually uses analytic or numerical solvers. A
+  learned version is practice.
+- I used 32 hidden neurons without testing other sizes. A hidden-size sweep
+  is planned for the PyTorch phase.
 
-Change `random.seed(...)` or `seed = ...` to try different starting weights.
+## Attribution
+
+- I wrote the data generation, baselines, forward pass, backward pass, and
+  update rules.
+- The training loop assembly in `joint_net.py` was done with Copilot.
 
 ## Next
-
-- A NumPy network that predicts joint angles from a target position
-  (inverse kinematics for a two-link arm)
 - Turn `line_env.py` into a Gymnasium environment
-- PyTorch, then connect it to the MuJoCo arm environment
+- PyTorch, then the MuJoCo arm environment
