@@ -1,7 +1,7 @@
 # Neural-Network-Theory
 
 My learning repo for the neural network basics behind my robot-arm
-research. The logic in each file is mine (displayed my multiple notes I made to myself)
+research. The logic in each file is mine (displayed by multiple notes I made to myself)
 
 ## Files
 
