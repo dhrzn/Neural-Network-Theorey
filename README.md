@@ -73,6 +73,35 @@ and keep both. The network learns the hard direction, (x, y) to angles.
   update rules.
 - The training loop assembly in `joint_net.py` was done with Copilot.
 
+
+## Purpose: why I did this
+
+My research goal is a pair of arms that learn to reach and cooperate in
+simulation, trained with reinforcement learning. RL policies are neural
+networks, so before using libraries like PyTorch and Stable Baselines3 I
+wanted to build one by hand and understand every piece.
+
+Inverse kinematics was a good test problem because I can check the answer.
+Forward kinematics gives me the correct angles for any tip position, so I can
+make my own training data and grade the network in meters.
+
+**What I learned:**
+- A neural network is a chain of simple steps: weighted sum, ReLU, weighted
+  sum. Backpropagation is the chain rule applied to that chain.
+- A score means nothing alone. Baselines (a fixed guess and a straight line)
+  show what the network has to beat, and what the hidden layer adds.
+- Train and test data must be separate, so the test is a fair exam.
+- A nudge check is how you know your slopes are exactly right, not just
+  roughly right.
+- Hyperparameters like step size change results a lot, so I plan to test
+  them on purpose.
+
+**How this connects to what's next:** the RL policy I will train later is the
+same kind of network, and PPO's main job is keeping its updates small and
+safe. PyTorch will compute the slopes I wrote by hand here, and I can check
+it against my own work.
+
+
 ## Next
 - Turn `line_env.py` into a Gymnasium environment
 - PyTorch, then the MuJoCo arm environment
