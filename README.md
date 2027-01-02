@@ -74,6 +74,27 @@ and keep both. The network learns the hard direction, (x, y) to angles.
 - The training loop assembly in `joint_net.py` was done with Copilot.
 
 
+
+## Part 3: line_env_gym.py
+
+I remade my LineEnv using Gymnasium. Gymnasium gives the standard
+structure, and I defined what the agent can see, which actions it can
+take, and the movement, reward, and ending rules. This matters for my
+project because I'll use the same structure to build an environment
+around MuJoCo, so an agent can learn in it.
+
+Right now nothing is learning: it plays one game with random pushes.
+It passed Gymnasium's `check_env`.
+
+Run it with:
+
+    python line_env_gym.py
+
+To try a different game, change the seed in `env.reset(seed=43)`.
+The same seed gives the same game.
+
+
+
 ## Purpose: why I did this
 
 My research goal is a pair of arms that learn to reach and cooperate in
